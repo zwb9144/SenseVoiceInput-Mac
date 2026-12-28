@@ -1,0 +1,25 @@
+#!/bin/zsh
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+DATA="$HOME/Library/Application Support/SenseVoiceInput"
+mkdir -p "$DATA"
+LOG="$DATA/app.log"
+PY=""
+CANDIDATES=()
+p="$(command -v python3 2>/dev/null)" && CANDIDATES+=("$p")
+for p in "$HOME"/.workbuddy/binaries/python/versions/*/bin/python3; do
+    [[ -x "$p" ]] && CANDIDATES+=("$p")
+done
+for c in python3.13 python3.12 python3.11; do
+    p="$(command -v "$c" 2>/dev/null)" && CANDIDATES+=("$p")
+done
+[[ -x /usr/bin/python3 ]] && CANDIDATES+=("/usr/bin/python3")
+for p in "${CANDIDATES[@]}"; do
+    if "$p" -c 'import numpy, sounddevice, Quartz, webrtcvad' >/dev/null 2>&1; then
+        PY="$p"; break
+    fi
+done
+if [[ -z "$PY" ]]; then
+    echo "未找到带依赖的 Python（numpy/sounddevice/Quartz/webrtcvad），请先运行「安装.command」" >> "$LOG"
+    exit 1
+fi
+exec "$PY" "$RES/voice_input.py" "$@" >> "$LOG" 2>&1

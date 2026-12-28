@@ -1,0 +1,60 @@
+SenseVoice 本地语音输入法（macOS Apple Silicon 版）
+====================================================
+
+特点
+- 100% 离线：识别在本机 CPU 完成，音频不上传、不联网
+- 一次热键（默认 F8）进入听写：说完停顿约 0.7 秒自动识别并上屏，连续说多句
+- 聊天窗口点「发送」或按回车后自动退出听写
+- 顶部悬浮胶囊提示「听写中 · F8 退出」，不抢焦点、不挡鼠标
+- 配置文件放在文件夹根目录，改完保存即生效，不用重启
+
+迁移安装（换一台 Mac）
+1. 把整个 SenseVoiceInput-Mac 文件夹拷到新 Mac
+2. 想改热键的话，先双击根目录的「config.json」改好并保存
+3. 双击「安装.command」（装依赖、拷应用、首次自动下载模型并校验 SHA-256、同步配置、配置自启并启动；首次安装需联网约 244 MB，装完后识别全程离线）
+4. 按提示在「辅助功能」和「输入监控」中打开「语音输入法」与 python3 的开关
+5. 任意输入框按你设的热键（默认 F8）即可开口，说完自动上屏
+
+日常使用（默认热键 F8）
+- F8：开始/退出听写
+- Esc：取消当前录音并退出
+- 回车 / 点发送：自动退出听写
+- 菜单栏「麦」：打开配置文件、状态、样例测试、授权设置、开机自启、退出
+
+★ 怎么改快捷键（重点）
+方法一：安装后点菜单栏「麦」→「打开配置文件（改热键等）…」
+方法二：直接改本文件夹根目录的 config.json，再运行一次「安装.command」
+把 "hotkey": "f8" 改成下面任意一种，保存后立即生效（下一次按键就用新键）：
+  "hotkey": "f9"            单键 F9
+  "hotkey": "g"             单键 G（注意会和打字冲突，建议加修饰键）
+  "hotkey": "option+g"      Option + G（推荐，不撞车）
+  "hotkey": "ctrl+space"    Control + 空格
+  "hotkey": "cmd+shift+f8"  Command + Shift + F8
+支持的键名：f1~f12、a~z、0~9、space、tab、return、escape、delete、方向键
+修饰键：cmd / ctrl / opt(alt) / shift，用 + 连接，顺序不限
+注意：别把 Esc 或回车设成热键，它们已用于「取消」和「发送退出」。
+
+其他常用配置项
+- silence_ms：停顿多久算一句说完（默认 700，出字慢调小、长句被切碎调大）
+- vad_aggressiveness：0~3，环境吵调 3、说话轻调 1
+- hud / hud_position：悬浮提示开关与位置（top / bottom / top_right）
+- idle_timeout：无语音多久自动退出（默认 8，0 为关闭）
+- exit_on_enter / click_send_exit：回车或点击后自动退出
+- mode：vad_auto（默认，自动断句）/ toggle（按两次热键）
+- input_device：麦克风设备编号，null 为系统默认
+
+组成
+- config.json：★ 配置文件（根目录，最显眼，改热键就改这里）
+- SenseVoiceInput.app：应用骨架（内含运行二进制、样例音频、脚本、默认配置副本；模型由安装脚本首次下载）
+- 安装.command / 卸载.command
+- com.voiceinput.sensevoice.plist：开机自启模板
+- 依赖：Python 3 + sounddevice、numpy、pyobjc-framework-Quartz、webrtcvad-wheels
+
+模型来源与校验（安装脚本自动完成）
+- sensevoice-small-q8.gguf：ModelScope FunAudioLLM/SenseVoiceSmall-GGUF
+  SHA-256 4ae45c94422de949b387e2e0fb10d7e14e4c42c69db30c3444ecc7d4b844b7c5
+- fsmn-vad.gguf：ModelScope FunAudioLLM/fsmn-vad-GGUF
+  SHA-256 1270f2559c495f4e7b6e739541151027d360761a3fda43fc147034f5719f5479
+
+运行中的配置与日志：~/Library/Application Support/SenseVoiceInput/
+（安装时会把根目录 config.json 同步到这里；旧配置自动备份为 config.json.bak.时间戳）
